@@ -281,6 +281,103 @@ const referenceGroups: ReferenceGroup[] = [
             },
         ],
     },
+    {
+    "number": "05",
+    "title": "Task 3 — Azure Firewall & Network Security",
+    "description": "Technical and academic sources for Task 3 V2. Date suffixes correspond to the standalone Task 3 bibliography.",
+    "references": [
+        {
+            "id": 26,
+            "author": "Joint Task Force Transformation Initiative",
+            "year": "2012",
+            "title": "Guide for conducting risk assessments (NIST Special Publication 800-30, Revision 1)",
+            "source": "National Institute of Standards and Technology",
+            "url": "https://doi.org/10.6028/NIST.SP.800-30r1",
+            "label": "Task 3"
+        },
+        {
+            "id": 27,
+            "author": "Microsoft",
+            "year": "n.d.-a",
+            "title": "Azure Firewall and traffic inspection",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/networking/design-guide/azure-firewall",
+            "label": "Task 3"
+        },
+        {
+            "id": 28,
+            "author": "Microsoft",
+            "year": "n.d.-b",
+            "title": "Azure Firewall DNS settings",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/firewall/dns-settings",
+            "label": "Task 3"
+        },
+        {
+            "id": 29,
+            "author": "Microsoft",
+            "year": "n.d.-c",
+            "title": "Azure network security groups overview",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+            "label": "Task 3"
+        },
+        {
+            "id": 30,
+            "author": "Microsoft",
+            "year": "n.d.-d",
+            "title": "Azure network security overview",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview",
+            "label": "Task 3"
+        },
+        {
+            "id": 31,
+            "author": "Microsoft",
+            "year": "n.d.-e",
+            "title": "Azure virtual network traffic routing",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+            "label": "Task 3"
+        },
+        {
+            "id": 32,
+            "author": "Microsoft",
+            "year": "n.d.-f",
+            "title": "Monitor Azure Firewall",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/firewall/monitor-firewall",
+            "label": "Task 3"
+        },
+        {
+            "id": 33,
+            "author": "Microsoft",
+            "year": "n.d.-g",
+            "title": "Overview of managed disk encryption options",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview",
+            "label": "Task 3"
+        },
+        {
+            "id": 34,
+            "author": "Microsoft",
+            "year": "n.d.-h",
+            "title": "Shared responsibility in the cloud",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+            "label": "Task 3"
+        },
+        {
+            "id": 35,
+            "author": "Microsoft",
+            "year": "n.d.-i",
+            "title": "What is Azure Virtual Network?",
+            "source": "Microsoft Learn",
+            "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview",
+            "label": "Task 3"
+        }
+    ]
+},
 ];
 
 export default function ReferencesPage() {
@@ -451,6 +548,7 @@ export default function ReferencesPage() {
                 </div>
             </section>
 
+            <section className="mx-auto max-w-6xl px-6 pb-10"><h2 className="text-2xl font-bold">Task 3 tutor video learning resources</h2><p className="mt-3">Yoobee Colleges course recordings; exact metadata pending confirmation.</p><ul className="mt-3 list-disc pl-6">{["Introduction to Azure", "Azure Virtual Network", "Azure Virtual Network, NSG and ASG", "Azure \u2014 Create a Windows Web Server", "Azure Firewall", "Azure Firewall Assessment Help Video"].map(t => <li key={t}>{t}</li>)}</ul></section>
             {/* Referencing principles */}
             <section className="border-t border-slate-200 bg-white">
                 <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8">

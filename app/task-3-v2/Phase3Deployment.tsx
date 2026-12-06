@@ -417,7 +417,7 @@ export default function Phase3Deployment() {
       </section>
       <section className="mt-10 border-t border-slate-200 pt-6 print:mt-4 print:pt-3">
         <h3 className="text-xl font-bold">
-          3.03 — Virtual network and subnet deployment
+          3.03 — Virtual network and subnet deployment <span className="text-xs font-normal text-slate-600">(Microsoft, n.d.-i)</span>
         </h3>
         <div className="mt-4 space-y-2 text-sm leading-6 text-slate-600 print:text-xs print:leading-5">
           <p>
@@ -515,7 +515,7 @@ export default function Phase3Deployment() {
       </section>
       <section className="mt-10 border-t border-slate-200 pt-6 print:mt-4 print:pt-3">
         <h3 className="text-xl font-bold">
-          3.04 — Network security groups and subnet associations
+          3.04 — Network security groups and subnet associations <span className="text-xs font-normal text-slate-600">(Microsoft, n.d.-c)</span>
         </h3>
         <div className="mt-4 space-y-2 text-sm leading-6 text-slate-600 print:text-xs print:leading-5">
           <p>
@@ -963,7 +963,7 @@ mstsc /v:10.0.0.132`}</pre>
         </div>
       </section>
       <section className="mt-10 border-t border-slate-200 pt-6 print:mt-4 print:pt-3">
-        <h3 className="text-xl font-bold">3.07 — Azure Firewall deployment</h3>
+        <h3 className="text-xl font-bold">3.07 — Azure Firewall deployment <span className="text-xs font-normal text-slate-600">(Microsoft, n.d.-a)</span></h3>
         <div className="mt-4 space-y-2 text-sm leading-6 text-slate-600 print:text-xs print:leading-5">
           <p>
             <strong>Purpose:</strong> Establish centralised outbound traffic
@@ -1048,7 +1048,7 @@ mstsc /v:10.0.0.132`}</pre>
       </section>
       <section className="mt-10 border-t border-slate-200 pt-6 print:mt-4 print:pt-3">
         <h3 className="text-xl font-bold">
-          3.08 — User-defined routing and effective route validation
+          3.08 — User-defined routing and effective route validation <span className="text-xs font-normal text-slate-600">(Microsoft, n.d.-e)</span>
         </h3>
         <div className="mt-4 space-y-2 text-sm leading-6 text-slate-600 print:text-xs print:leading-5">
           <p>
@@ -1228,7 +1228,7 @@ mstsc /v:10.0.0.132`}</pre>
       </section>
       <section className="mt-10 border-t border-slate-200 pt-6">
         <h3 className="text-xl font-bold">
-          3.09 — Firewall policy, rules and diagnostic validation
+          3.09 — Firewall policy, rules and diagnostic validation <span className="text-xs font-normal text-slate-600">(Microsoft, n.d.-a, n.d.-b, n.d.-f)</span>
         </h3>
         <p className="mt-3 text-sm text-slate-600">
           Validation performed on 6 December 2026 using private TestVM

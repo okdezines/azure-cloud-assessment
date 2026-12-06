@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Phase3Deployment from "./Phase3Deployment";
+import LearningFoundations from "./LearningFoundations";
+import Task3References from "./Task3References";
+import SecurityEvaluation from "./SecurityEvaluation";
 
 export const metadata: Metadata = {
   title: "Task 3 V2 | Azure Firewall & Network Security",
@@ -39,15 +42,21 @@ export default function Task3V2Page() {
           {[
             [
               "Phase 1 — Tutor lecture review",
-              "Completed; documentation pending",
+              "Summary documented",
             ],
             [
               "Phase 2 — Architecture and design",
-              "Completed; documentation pending",
+              "Summary documented",
             ],
-            ["Phase 3 — Practical deployment", "In progress"],
-            ["Phase 4 — Testing and validation", "Pending"],
-            ["Phase 5 — Evaluation and final report", "Pending"],
+            [
+              "Phase 3 — Practical deployment",
+              "Documented; exceptions under review",
+            ],
+            [
+              "Phase 4 — Testing and validation",
+              "Selected tests verified in 3.09",
+            ],
+            ["Phase 5 — Evaluation and final report", "In progress"],
           ].map(([name, status]) => (
             <li
               key={name}
@@ -59,7 +68,10 @@ export default function Task3V2Page() {
           ))}
         </ol>
       </section>
+      <LearningFoundations />
       <Phase3Deployment />
+      <SecurityEvaluation />
+      <Task3References />
     </main>
   );
 }
