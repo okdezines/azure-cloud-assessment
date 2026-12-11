@@ -78,12 +78,6 @@ const supporting = [
 ];
 const pending = [
   [
-    "network",
-    "05",
-    "Network foundation & access control",
-    "Create the resource group, VNet, subnets, NSGs and two Windows VMs. Verify private addressing and controlled administrative access.",
-  ],
-  [
     "firewall",
     "06",
     "Firewall & routing",
@@ -127,7 +121,7 @@ export default function Task3V3Page() {
             ["Region", "Australia East"],
             ["Network", "10.0.0.0/24"],
             ["Weighting", "35%"],
-            ["Status", "Ready for deployment"],
+            ["Status", "VMs deployed · RDP verified"],
           ].map(([k, v]) => (
             <div key={k}>
               <p className="text-xs uppercase opacity-75">{k}</p>
@@ -2214,15 +2208,913 @@ export default function Task3V3Page() {
           ))}
         </div>
         <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
-          <strong>Phase 1 complete — ready to begin Phase 2.</strong> Next:
-          create the dedicated resource group and network foundation. Confirm
-          resource group name availability at creation.
+          <strong>Phase 1 complete.</strong> Phase 2 has commenced with
+          successful resource group creation.
         </p>
         <p className="text-sm text-slate-600">
           VM capacity, final charges, V3 disk encryption, connectivity and
           firewall effectiveness remain subject to deployment and testing.
           Existing monitoring resources may still incur charges. Redact account
           identifiers in screenshots before publishing.
+        </p>
+      </section>
+      <section
+        id="network"
+        className="scroll-mt-8 space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-7"
+      >
+        <p className="text-xs font-bold uppercase tracking-widest text-sky-700">
+          05 · Configuration complete
+        </p>
+        <h2 className="text-2xl font-bold">
+          Network Foundation &amp; Access Control
+        </h2>
+        <h3 className="text-lg font-bold">5.1 — Introduction</h3>
+        <p>
+          This phase establishes the foundational Azure infrastructure for the
+          proposed network security architecture. It involves organising
+          resources within a dedicated resource group, creating a virtual
+          network, segmenting public and private subnets, and implementing
+          controlled administrative access using Network Security Groups (NSGs).
+        </p>
+        <p>
+          This foundation supports subsequent Azure Firewall deployment, traffic
+          routing and website access restrictions, addressing the organisation's
+          security requirements and Learning Outcome 2 (LO2).
+        </p>
+        <h3 className="text-lg font-bold">
+          5.2 — Checkpoint 2.01: Resource Group Creation
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Establish a dedicated management boundary
+          for resource organisation, monitoring, cost management and eventual
+          cleanup.
+        </p>
+        <p>
+          <strong>Action:</strong> Created the resource group through the Azure
+          Portal using the following configuration (assessment Step 1).
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                <th scope="col" className="border p-2">
+                  Configuration
+                </th>
+                <th scope="col" className="border p-2">
+                  Value
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Resource group", "270907283-rg"],
+                ["Subscription", "Azure subscription 1"],
+                ["Region", "Australia East"],
+                ["Tag", "Environment: Assessment"],
+                ["Deployment", "Successful"],
+              ].map(([key, value]) => (
+                <tr key={key}>
+                  <td className="border p-2">{key}</td>
+                  <td className="border p-2">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            [
+              "2.01-01-resource-group-basics.png",
+              "Figure 5.1 — Resource group configuration",
+              "Resource group settings before creation.",
+            ],
+            [
+              "2.01-02-resource-group-overview.png",
+              "Figure 5.2 — Resource group verification",
+              "Azure Portal confirms successful resource group creation.",
+            ],
+          ].map(([file, title, detail]) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-01/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>{title}.</strong> {detail}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Result:</strong> The resource group was successfully created
+          and verified, providing a dedicated container separate from the
+          existing Kirap Pairap resources. Network and access controls are not
+          yet deployed.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>Checkpoint 2.01 complete.</strong> Resource group verified.
+        </p>
+        <h3 className="text-lg font-bold">
+          5.3 — Checkpoint 2.02: Virtual Network Creation
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Establish a logically isolated Azure virtual
+          network and define the private IPv4 address space for subsequent
+          subnet segmentation and access controls.
+        </p>
+        <p>
+          <strong>Action:</strong> Created the virtual network through the Azure
+          Portal (assessment Step 2). The default /16 address space was changed
+          to 10.0.0.0/24. Subnets will be created separately in the next
+          checkpoint.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                <th scope="col" className="border p-2">
+                  Configuration
+                </th>
+                <th scope="col" className="border p-2">
+                  Value
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Virtual network", "270907283-vNet"],
+                ["Resource group", "270907283-rg"],
+                ["Subscription", "Azure subscription 1"],
+                ["Region", "Australia East"],
+                ["Address space", "10.0.0.0/24 (256 addresses)"],
+                ["DNS", "Azure-provided DNS"],
+                ["Tag", "Environment: Assessment"],
+                ["Subnets", "0 — pending creation"],
+                [
+                  "Bastion / Firewall / DDoS Network Protection",
+                  "Disabled at creation",
+                ],
+                ["Deployment", "Successful"],
+              ].map(([key, value]) => (
+                <tr key={key}>
+                  <td className="border p-2">{key}</td>
+                  <td className="border p-2">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            [
+              "2.02-01-vnet-configuration.png",
+              "Figure 5.3 — Virtual network configuration",
+              "Review + create confirms validation passed and the /24 address space.",
+            ],
+            [
+              "2.02-02-vnet-overview.png",
+              "Figure 5.4 — Virtual network verification",
+              "The deployed VNet overview confirms its address space, region and zero subnets.",
+            ],
+          ].map(([file, title, detail]) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-02/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>{title}.</strong> {detail}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Result:</strong> The virtual network was successfully deployed
+          and verified. Its address space provides the foundation for the
+          planned PublicSN, PrivateSN and AzureFirewallSubnet. Subnet
+          segmentation, firewall filtering and administrative access controls
+          are not yet implemented. Deferring the firewall and other optional
+          services avoids premature deployment costs.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>Checkpoint 2.02 complete.</strong> Next: Checkpoint 2.03 —
+          Subnet creation and verification.
+        </p>
+
+        <h3 className="text-lg font-bold">
+          5.4 — Checkpoint 2.03: Subnet Creation and Verification
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Segment the virtual network into dedicated
+          public, private and firewall subnets to support controlled
+          administrative access and subsequent firewall routing (assessment Step
+          3 and the network prerequisite for Step 4).
+        </p>
+        <p>
+          <strong>Action:</strong> Created three non-overlapping /26 subnets
+          within 270907283-vNet through the Azure Portal. PublicSN was
+          configured with the private subnet option disabled, while PrivateSN
+          was configured with no default outbound access and no NAT gateway. The
+          Azure Firewall subnet purpose was selected for AzureFirewallSubnet.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {[
+                  "Subnet",
+                  "CIDR",
+                  "Address range",
+                  "Available IPs",
+                  "Purpose",
+                ].map((heading) => (
+                  <th key={heading} scope="col" className="border p-2">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                [
+                  "PublicSN",
+                  "10.0.0.0/26",
+                  "10.0.0.0 – 10.0.0.63",
+                  "59",
+                  "Jump Host / comparison VM",
+                ],
+                [
+                  "PrivateSN",
+                  "10.0.0.64/26",
+                  "10.0.0.64 – 10.0.0.127",
+                  "59",
+                  "Secured TestVM",
+                ],
+                [
+                  "AzureFirewallSubnet",
+                  "10.0.0.128/26",
+                  "10.0.0.128 – 10.0.0.191",
+                  "59",
+                  "Dedicated firewall subnet",
+                ],
+                [
+                  "Unallocated",
+                  "10.0.0.192/26",
+                  "10.0.0.192 – 10.0.0.255",
+                  "—",
+                  "Future allocation",
+                ],
+              ].map((cells) => (
+                <tr key={cells[0]} className="break-inside-avoid">
+                  {cells.map((cell, i) => (
+                    <td key={i} className="border p-2">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Each /26 contains 64 addresses, of which Azure reserves five, leaving
+          59 available addresses per newly created subnet. The remaining /26
+          address block is unallocated.
+        </p>
+        <figure className="break-inside-avoid rounded-xl border border-slate-200 p-3">
+          <svg
+            viewBox="0 0 600 285"
+            role="img"
+            aria-label="VNet address allocation: three deployed subnets and one unallocated address block"
+            className="mx-auto h-auto w-full max-w-xl"
+          >
+            <rect
+              x="5"
+              y="5"
+              width="590"
+              height="275"
+              rx="10"
+              fill="#f8fafc"
+              stroke="#64748b"
+              strokeDasharray="5 3"
+            />
+            <text
+              x="300"
+              y="27"
+              textAnchor="middle"
+              fontSize="17"
+              fontWeight="bold"
+              fill="#334155"
+            >
+              270907283-vNet · 10.0.0.0/24
+            </text>
+            {[
+              ["PublicSN", "10.0.0.0/26", "Created", "#2563eb", "#eff6ff"],
+              ["PrivateSN", "10.0.0.64/26", "Created", "#15803d", "#f0fdf4"],
+              [
+                "AzureFirewallSubnet",
+                "10.0.0.128/26",
+                "Created",
+                "#b45309",
+                "#fff7ed",
+              ],
+              [
+                "Unallocated",
+                "10.0.0.192/26",
+                "Not deployed",
+                "#64748b",
+                "#f1f5f9",
+              ],
+            ].map(([name, cidr, status, stroke, fill], i) => (
+              <g key={name}>
+                <rect
+                  x="18"
+                  y={40 + i * 58}
+                  width="564"
+                  height="49"
+                  rx="7"
+                  fill={fill}
+                  stroke={stroke}
+                />
+                <text
+                  x="30"
+                  y={59 + i * 58}
+                  fontSize="15"
+                  fontWeight="bold"
+                  fill={stroke}
+                >
+                  {name}
+                </text>
+                <text x="30" y={78 + i * 58} fontSize="13" fill="#334155">
+                  {cidr}
+                </text>
+                <text
+                  x="568"
+                  y={69 + i * 58}
+                  textAnchor="end"
+                  fontSize="13"
+                  fill={stroke}
+                >
+                  {status}
+                </text>
+              </g>
+            ))}
+          </svg>
+          <figcaption className="mt-2 text-center text-sm text-slate-600">
+            Figure 5.5 — Verified subnet address allocation within the VNet.
+          </figcaption>
+        </figure>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            [
+              "2.03-01-subnet-configuration.png",
+              "Figure 5.6 — PublicSN configuration",
+              "Public subnet configuration evidence.",
+            ],
+            [
+              "2.03-02-subnet-overview.png",
+              "Figure 5.7 — PublicSN verification",
+              "Initial subnet overview evidence.",
+            ],
+            [
+              "2.03-03-configuration.png",
+              "Figure 5.8 — PrivateSN configuration",
+              "The private subnet option is enabled and no NAT gateway is selected.",
+            ],
+            [
+              "2.03-04-subnet-overview.png",
+              "Figure 5.9 — PrivateSN verification",
+              "Both workload subnets are listed with 59 available IP addresses each.",
+            ],
+            [
+              "2.03-05-firewall-subnet-configuration.png",
+              "Figure 5.10 — Firewall subnet configuration",
+              "Azure Firewall subnet purpose and 10.0.0.128/26 address range.",
+            ],
+            [
+              "2.03-06-final-subnet-overview.png",
+              "Figure 5.11 — Final subnet verification",
+              "All three subnets are present with non-overlapping address ranges and no NSG or route table associations.",
+            ],
+          ].map(([file, title, detail]) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-03/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>{title}.</strong> {detail}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Result:</strong> All three subnets were successfully created
+          and verified. Network segmentation establishes the foundation for
+          access controls, but does not by itself prevent communication between
+          subnets. NSG rules, virtual machines, firewall filtering and
+          PrivateSN-only user-defined routing remain to be implemented and
+          tested.
+        </p>
+        <p>
+          <strong>Cost protection:</strong> Only subnet resources were created
+          during this checkpoint. The billable Azure Firewall service and
+          virtual machines remain deferred.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>Checkpoint 2.03 complete.</strong> Next: Checkpoint 2.04 —
+          Network Security Groups and access control.
+        </p>
+        <h3 className="border-t pt-5 text-lg font-bold">
+          5.4 — Checkpoint 2.04: Network Security Groups and access control
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Establish controlled administrative access
+          to the proposed Windows Jump Host using a Network Security Group
+          (NSG). Restrict internet-originated RDP traffic to the authorised
+          administrator’s public IPv4 address rather than exposing TCP port 3389
+          to the entire internet.
+        </p>
+        <p>
+          <strong>Action:</strong> Create 270907283-public-nsg in 270907283-rg,
+          Australia East, with the Environment: Assessment tag. Retrieve the
+          administrator’s public IP using local Windows PowerShell and configure
+          a custom inbound security rule. Associate the public NSG with
+          PublicSN, then create 270907283-private-nsg in the same resource group
+          and region with the Environment: Assessment tag. Configure the private
+          NSG to allow TCP 3389 from the planned Jump Host address (10.0.0.4/32)
+          at priority 100 and deny remaining port 3389 traffic at priority 110.
+          Associate the private NSG with PrivateSN.
+        </p>
+        <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm">
+          <code>{'Invoke-RestMethod -Uri "https://api.ipify.org"'}</code>
+        </pre>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                <th className="border p-2">Setting</th>
+                <th className="border p-2">Verified configuration</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Rule name", "Allow-RDP-Admin"],
+                [
+                  "Source",
+                  "Administrator public IPv4 address (single address)",
+                ],
+                ["Source port", "Any (*)"],
+                ["Destination", "Any"],
+                ["Protocol / destination port", "TCP / 3389 (RDP)"],
+                ["Priority / action", "100 / Allow"],
+              ].map(([setting, value]) => (
+                <tr key={setting}>
+                  <td className="border p-2">{setting}</td>
+                  <td className="border p-2">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            [
+              "Figure 5.12 — Public NSG configuration.png",
+              "Figure 5.12 — Public NSG configuration",
+              "Azure validation passed for the proposed NSG in Australia East.",
+            ],
+            [
+              "2.04-02-public-nsg-overview.png",
+              "Figure 5.13 — Public NSG overview",
+              "The deployed NSG initially contains default rules and has no subnet or NIC associations.",
+            ],
+            [
+              "2.04-03-admin-ip-verification.png",
+              "Figure 5.14 — Administrator IP verification",
+              "Local PowerShell retrieves the public IPv4 address, which matches the inbound rule source.",
+            ],
+            [
+              "2.04-04-public-nsg-inbound-rules.png",
+              "Figure 5.15 — Public NSG inbound rules",
+              "Allow-RDP-Admin is present at priority 100, permitting TCP 3389 from the specified administrator address.",
+            ],
+            [
+              "2.04-05-public-nsg-association.png",
+              "Figure 5.16 — Public NSG association configuration",
+              "PublicSN is selected in 270907283-vNet for association with the public NSG.",
+            ],
+            [
+              "2.04-06-public-nsg-association-verification.png",
+              "Figure 5.17 — Public NSG association verification",
+              "Azure confirms successful association with PublicSN (10.0.0.0/26).",
+            ],
+            [
+              "2.04-07-private-nsg-configuration.png",
+              "Figure 5.18 — Private NSG configuration",
+              "Validation passed for 270907283-private-nsg in Australia East with the Environment: Assessment tag.",
+            ],
+            [
+              "2.04-08-private-nsg-overview.png",
+              "Figure 5.19 — Private NSG overview",
+              "The private NSG is deployed with default inbound and outbound rules, zero custom rules and no subnet or NIC associations.",
+            ],
+            [
+              "2.04-09-private-nsg-rdp-configuration.png",
+              "Figure 5.20 — Private NSG RDP configuration",
+              "Configure TCP 3389 from the planned Jump Host private IP 10.0.0.4/32.",
+            ],
+            [
+              "2.04-10-private-nsg-rdp-verification.png",
+              "Figure 5.21 — Private NSG RDP verification",
+              "Allow-RDP-JumpHost is present at priority 100.",
+            ],
+            [
+              "2.04-11-private-nsg-deny-rdp-configuration.png",
+              "Figure 5.22 — Private NSG deny rule configuration",
+              "Deny-RDP-Others is configured at priority 110 for destination port 3389.",
+            ],
+            [
+              "2.04-12a-private-nsg-warning-analysis.png",
+              "Figure 5.22a — Private NSG warning analysis",
+              "Azure warns that the deny rule overrides default virtual network and load balancer access for matching traffic.",
+            ],
+            [
+              "2.04-12-private-nsg-inbound-rules.png",
+              "Figure 5.23 — Private NSG inbound rules",
+              "The allow and deny rules are present at priorities 100 and 110 respectively.",
+            ],
+            [
+              "2.04-13-private-nsg-association.png",
+              "Figure 5.24 — Private NSG association configuration",
+              "PrivateSN is selected for association.",
+            ],
+            [
+              "2.04-14-private-nsg-associated.png",
+              "Figure 5.25 — Private NSG association verification",
+              "Azure confirms successful association with PrivateSN (10.0.0.64/26).",
+            ],
+            [
+              "2.04-15-final-nsg-verification.png",
+              "Figure 5.26 — Final NSG subnet verification",
+              "Both workload subnets have their respective NSGs; AzureFirewallSubnet has no NSG and no subnet has a route table yet.",
+            ],
+          ].map(([file, title, detail]) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-04/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>{title}.</strong> {detail}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {[
+                  "Priority",
+                  "Rule",
+                  "Source",
+                  "Protocol / port",
+                  "Action",
+                ].map((h) => (
+                  <th key={h} className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                [
+                  "100",
+                  "Allow-RDP-JumpHost",
+                  "10.0.0.4/32",
+                  "TCP / 3389",
+                  "Allow",
+                ],
+                ["110", "Deny-RDP-Others", "Any", "Any / 3389", "Deny"],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  {row.map((cell, i) => (
+                    <td key={i} className="border p-2">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Result:</strong> Both NSGs and their custom inbound rules are
+          configured. PublicSN (10.0.0.0/26) and PrivateSN (10.0.0.64/26) have
+          their respective NSGs. AzureFirewallSubnet (10.0.0.128/26) remains
+          without an NSG. Functional connectivity is not yet tested.
+        </p>
+        <p>
+          <strong>Security interpretation:</strong> The private allow rule takes
+          precedence over the explicit deny rule, which in turn overrides the
+          default AllowVnetInBound and AllowAzureLoadBalancerInBound rules for
+          matching port 3389 traffic. Other ports remain governed by existing
+          rules. TCP RDP is permitted from the planned Jump Host address; UDP
+          3389 is denied even from that host. Verify and reserve the Jump Host
+          private IP during deployment. The public NSG restricts
+          internet-originated RDP, but its default virtual network allow rule
+          remains. Azure warnings reflect the intentional restriction of
+          matching traffic; no load balancer dependency has been demonstrated.
+          Redact public IP, subscription ID and account identifiers before
+          publishing evidence publicly.
+        </p>
+        <p>
+          <strong>Cost protection:</strong> NSG creation and rule configuration
+          do not incur a standalone NSG charge. Virtual machines and Azure
+          Firewall remain deferred.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>Checkpoint 2.04 configuration complete.</strong> Both NSGs and
+          subnet associations verified. Functional RDP allow/deny testing
+          remains pending VM deployment.
+        </p>
+
+        <h3 className="border-t pt-5 text-lg font-bold">
+          5.5 — Checkpoint 2.05: Virtual machine deployment and RDP verification
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Deploy the public comparison Jump Host and
+          private TestVM, verify network segmentation and demonstrate
+          administrative access without assigning a public IP to TestVM.
+        </p>
+        <p>
+          <strong>Action:</strong> Deploy both Windows virtual machines in
+          Australia East, using PublicSN and PrivateSN respectively. Record
+          compute, disk, networking, management, monitoring and tagging
+          configurations. Connect to the Jump Host using Remote Desktop, then
+          initiate a second RDP session to the private TestVM.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {["Setting", "Jump Host", "TestVM"].map((h) => (
+                  <th key={h} className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Hostname", "270907283-JumpH", "270907283-TestV"],
+                ["Subnet", "PublicSN", "PrivateSN"],
+                ["Private IPv4", "10.0.0.4", "10.0.0.68"],
+                ["Subnet mask", "255.255.255.192", "255.255.255.192"],
+                ["Default gateway", "10.0.0.1", "10.0.0.65"],
+                ["Public IP", "Assigned", "None"],
+                [
+                  "RDP access",
+                  "Administrator to Jump Host",
+                  "Jump Host to TestVM",
+                ],
+              ].map((row) => (
+                <tr key={row[0]} className="break-inside-avoid">
+                  {row.map((cell, i) => (
+                    <td key={i} className="border p-2">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h4 className="font-bold">Administrative connectivity path</h4>
+        <div className="flex flex-col items-center gap-2 rounded-xl border bg-slate-50 p-4 text-center sm:flex-row sm:justify-center">
+          <div className="rounded-lg border bg-white p-3">
+            <strong>Local administrator</strong>
+            <p className="text-sm">RDP to public IP</p>
+          </div>
+          <span aria-hidden="true" className="text-sky-700">
+            →
+          </span>
+          <div className="rounded-lg border border-sky-300 bg-sky-50 p-3">
+            <strong>Jump Host</strong>
+            <p className="text-sm">PublicSN · 10.0.0.4</p>
+          </div>
+          <span aria-hidden="true" className="text-sky-700">
+            →
+          </span>
+          <div className="rounded-lg border border-green-300 bg-green-50 p-3">
+            <strong>TestVM</strong>
+            <p className="text-sm">PrivateSN · 10.0.0.68</p>
+          </div>
+        </div>
+        <p>
+          From the Jump Host, verify TCP connectivity before opening the nested
+          RDP session:
+        </p>
+        <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm">
+          <code>{`Test-NetConnection -ComputerName 10.0.0.68 -Port 3389
+mstsc /v:10.0.0.68`}</code>
+        </pre>
+        <p>
+          Run the following commands inside each virtual machine to distinguish
+          the two sessions:
+        </p>
+        <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm">
+          <code>{`hostname
+ipconfig
+whoami`}</code>
+        </pre>
+        <h4 className="font-bold">Deployment and validation evidence</h4>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            [
+              "jumphost-basic-configuration.png",
+              "Figure 5.27 — Jump Host basics",
+              "Initial compute configuration.",
+            ],
+            [
+              "jumphost-disks-configuration.png",
+              "Figure 5.28 — Jump Host disks",
+              "Disk configuration record.",
+            ],
+            [
+              "jumphost-networking-configuration.png",
+              "Figure 5.29 — Jump Host networking",
+              "Network interface and subnet configuration.",
+            ],
+            [
+              "jumphost-management-cost-protection.png",
+              "Figure 5.30 — Jump Host management",
+              "Management and cost protection settings.",
+            ],
+            [
+              "jumphost-monitoring-configuration.png",
+              "Figure 5.31 — Jump Host monitoring",
+              "Monitoring configuration record.",
+            ],
+            [
+              "jumphost-advanced-configuration.png",
+              "Figure 5.32 — Jump Host advanced settings",
+              "Advanced configuration record.",
+            ],
+            [
+              "jumphost-tags-configuration.png",
+              "Figure 5.33 — Jump Host tags",
+              "Resource classification settings.",
+            ],
+            [
+              "confirmed-review-create.png",
+              "Figure 5.34 — Jump Host review",
+              "Review and creation configuration record.",
+            ],
+            [
+              "JumpHost-Deployment-Success.png",
+              "Figure 5.35 — Jump Host deployment",
+              "Deployment success evidence.",
+            ],
+            [
+              "JumpHost-Network-Security-Verification.png",
+              "Figure 5.36 — Jump Host network security",
+              "Network security configuration evidence.",
+            ],
+            [
+              "JumpHost-RDP-Connectivity-Success.png",
+              "Figure 5.37 — Jump Host RDP",
+              "Remote administrative connectivity evidence.",
+            ],
+            [
+              "JumpHost-Identity-IP-Verification.png",
+              "Figure 5.38 — Jump Host identity",
+              "Host identity and private address verification.",
+            ],
+            [
+              "TestVM-Basics-Quota-Resolution.png",
+              "Figure 5.39 — TestVM compute selection",
+              "Compute selection and quota resolution record.",
+            ],
+            [
+              "TestVM-Disk-Configuration.png",
+              "Figure 5.40 — TestVM disks",
+              "Disk configuration record.",
+            ],
+            [
+              "TestVM-Network-Configuration.png",
+              "Figure 5.41 — TestVM networking",
+              "Private subnet network configuration.",
+            ],
+            [
+              "TestVM-Management-Configuration.png",
+              "Figure 5.42 — TestVM management",
+              "Management configuration record.",
+            ],
+            [
+              "TestVM-Monitoring-Configuration.png",
+              "Figure 5.43 — TestVM monitoring",
+              "Monitoring configuration record.",
+            ],
+            [
+              "TestVM-Advanced-Configuration.png",
+              "Figure 5.44 — TestVM advanced settings",
+              "Advanced configuration record.",
+            ],
+            [
+              "TestVM-Tags-Configuration.png",
+              "Figure 5.45 — TestVM tags",
+              "Resource classification settings.",
+            ],
+            [
+              "TestVM-Review-Basics-Configuration.png",
+              "Figure 5.46 — TestVM review",
+              "Review of compute configuration.",
+            ],
+            [
+              "TestVM-Deployment-Success-Overview.png",
+              "Figure 5.47 — TestVM deployment",
+              "Deployment overview; running Windows Server 2022, Standard D2als v6, private IP 10.0.0.68 and no public IP.",
+            ],
+            [
+              "TestVM-Security-AutoShutdown-Verification.png",
+              "Figure 5.48 — TestVM cost protection",
+              "Security and auto-shutdown configuration evidence.",
+            ],
+            [
+              "TestVM-Internal-TCP-3389-Success.png",
+              "Figure 5.49 — Internal TCP connectivity",
+              "Test-NetConnection from 10.0.0.4 to 10.0.0.68 on TCP 3389 returned True.",
+            ],
+            [
+              "TestVM-rdp-connection-success.png",
+              "Figure 5.50 — Private RDP session",
+              "Remote desktop session established to 10.0.0.68.",
+            ],
+            [
+              "testvm-identity-verification.png",
+              "Figure 5.51 — Nested RDP identity verification",
+              "Both PowerShell windows show distinct hostnames and private IP addresses, confirming the administrative path.",
+            ],
+          ].map(([file, title, detail]) => (
+            <figure
+              key={file}
+              className={`break-inside-avoid rounded-xl border border-slate-200 p-3 ${file === "testvm-identity-verification.png" ? "sm:col-span-2" : ""}`}
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-05/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>{title}.</strong> {detail}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Result:</strong> Both virtual machines are accessible through
+          the intended administrative path. The internal TCP test returned
+          TcpTestSucceeded: True, and the nested RDP session confirmed TestVM
+          identity and private IPv4 address.
+        </p>
+        <p>
+          <strong>Security interpretation:</strong> TestVM has no public IP.
+          Successful RDP from the Jump Host confirms the permitted path, but
+          does not independently prove that all other sources are denied.
+          Negative access testing, effective routes, encryption verification and
+          firewall filtering remain separate validation activities.
+        </p>
+        <p>
+          <strong>Cost protection:</strong> Review auto-shutdown settings and
+          deallocate both VMs when not required. Disks and other retained
+          billable resources may continue to incur charges. Redact public IPs,
+          account identifiers and subscription IDs before publishing screenshots
+          publicly.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>
+            Checkpoint 2.05 complete for deployment and positive RDP validation.
+          </strong>{" "}
+          Next: Azure Firewall deployment, routing and policy configuration.
         </p>
       </section>
       {pending.map(([id, num, title, description]) => (
@@ -2239,7 +3131,8 @@ export default function Task3V3Page() {
         </section>
       ))}
       <footer className="border-t pt-4 text-sm text-slate-500">
-        Task 3 V3 · Phase 1 complete · Deployment pending
+        Task 3 V3 · Phase 1 complete · Checkpoint 2.05 deployment and RDP
+        verified · Firewall deployment pending
       </footer>
     </main>
   );
