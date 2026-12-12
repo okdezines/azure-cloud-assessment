@@ -22,6 +22,18 @@ try {
 } catch {
   /* Evidence directory is supplied in the website project. */
 }
+
+const webEvidenceFiles: Record<string, string> = {};
+try {
+  for (const file of readdirSync(
+    join(process.cwd(), "public/evidence/task-3/phase-2/checkpoint-2-12"),
+  )) {
+    const id = file.match(/^2\.12[A-F]-\d+[A-Z]?(?=-)/)?.[0];
+    if (id && /\.png$/i.test(file)) webEvidenceFiles[id] = file;
+  }
+} catch {
+  /* Evidence directory is supplied in the website project. */
+}
 const sections = [
   ["introduction", "Introduction & LO2"],
   ["case-scenario", "Case Scenario Analysis"],
@@ -124,7 +136,7 @@ export default function Task3V3Page() {
             ["Region", "Australia East"],
             ["Network", "10.0.0.0/24"],
             ["Weighting", "35%"],
-            ["Status", "Checkpoint 2.11 · Designated DNS validated"],
+            ["Status", "Checkpoint 2.12 · Web filtering and HTTPS validated"],
           ].map(([k, v]) => (
             <div key={k}>
               <p className="text-xs uppercase opacity-75">{k}</p>
@@ -3742,10 +3754,130 @@ curl.exe -I --ssl-revoke-best-effort --connect-timeout 10 --max-time 20 https://
           <strong>Checkpoint 2.11 complete:</strong> Designated DNS
           configuration and permitted connectivity validated.
         </p>
+        <h3 className="text-lg font-bold">
+          7.6 — Checkpoint 2.12: Browser filtering, HTTP denial and encryption
+          in transit
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Validate the CTO’s website access
+          requirement from the secured private subnet, compare the public Jump
+          Host, correlate firewall decisions and verify encrypted HTTPS
+          communication.
+        </p>
+        <p>
+          <strong>Action:</strong> Test HTTP and HTTPS from TestVM (10.0.0.68),
+          compare browser access from the Jump Host, query AZFWApplicationRule,
+          and inspect the HTTPS response and browser certificate.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {["Destination", "HTTP : 80", "HTTPS : 443"].map((h) => (
+                  <th key={h} scope="col" className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["www.bing.com", "Deny", "Allow"],
+                ["www.google.com", "Deny", "Deny"],
+                ["www.yahoo.com", "Deny", "Deny"],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  {row.map((value, i) => (
+                    <td key={i} className="border p-2">
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm text-slate-600">
+          Observed private TestVM firewall decisions on 12 December 2026. The
+          final query returned ten records: one HTTPS Allow and nine Deny
+          records across HTTP and HTTPS. Plain HTTP to Bing was denied;
+          successful Bing access was demonstrated using HTTPS.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ["2.12A-01", "TestVM HTTP validation"],
+            ["2.12A-02", "HTTPS application rule baseline"],
+            ["2.12B-01", "HTTP firewall denial logs"],
+            ["2.12C-01", "Private TestVM \u2014 Bing browser access"],
+            ["2.12C-02", "Private TestVM \u2014 Google browser denial"],
+            ["2.12C-03", "Private TestVM \u2014 Yahoo browser denial"],
+            ["2.12D-03", "Public Jump Host \u2014 browser comparison"],
+            ["2.12E-03", "Combined HTTP and HTTPS firewall log correlation"],
+            ["2.12F-01", "TestVM HTTPS and TLS verification"],
+            ["2.12F-01B", "HTTPS response headers (supporting evidence)"],
+            ["2.12F-02", "Browser secure connection"],
+            ["2.12F-03A", "Browser certificate trust"],
+            ["2.12F-03B", "Certificate issuer and validity details"],
+            ["2.12F-03", "Supporting Bing certificate and connection output"],
+          ].map(([id, title], i) => (
+            <figure
+              key={id}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              {webEvidenceFiles[id] ? (
+                <img
+                  src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-12/${encodeURIComponent(webEvidenceFiles[id])}`}
+                  alt={title}
+                  className="h-auto w-full rounded"
+                />
+              ) : (
+                <p className="p-3 text-sm text-amber-800">
+                  Evidence file not found: {id}
+                </p>
+              )}
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>
+                  Figure 7.{i + 37} — {title}
+                </strong>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Result and interpretation:</strong> The private TestVM
+          successfully accessed Bing over HTTPS while Google and Yahoo were
+          denied in the firewall logs. The public Jump Host browser comparison
+          provides supporting evidence of the separate outbound path. The Bing
+          curl test returned HTTP 200, remote port 443 and SSL verification
+          result 0. Edge reported a secure connection and a valid certificate.
+          The certificate viewer showed common name r.bing.com, Microsoft
+          Corporation, issuer Microsoft TLS G2 ECC CA OCSP 06, and validity from
+          30 November 2026 to 16 June 2027.
+        </p>
+        <p>
+          <strong>Security interpretation:</strong> Firewall application rules
+          restrict permitted destinations; TLS protects permitted communication
+          in transit and authenticates the server. These are complementary
+          controls, not evidence that Azure Firewall itself encrypts traffic.
+        </p>
+        <p>
+          <strong>Limitations:</strong> The tests establish behaviour for the
+          sampled destinations and source VM, not every possible website or
+          client. The negotiated TLS version, cipher suite and certificate
+          Subject Alternative Names were not established by the captured
+          evidence. The earlier blueprint proposed HTTP and HTTPS; the observed
+          final behaviour permits Bing over HTTPS only. Any requirement for
+          plain HTTP access must be assessed separately.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>Checkpoint 2.12 complete:</strong> Browser comparison, HTTP
+          denial, HTTPS filtering, firewall correlation and
+          encryption-in-transit evidence recorded.
+        </p>
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
-          <strong>Remaining rubric validation:</strong> HTTP requirements,
-          browser behaviour and encryption evidence. Complete security
-          evaluation and cost-protection cleanup after evidence capture.
+          <strong>Remaining work:</strong> Review outstanding rubric
+          requirements, consolidate security evaluation and references, and
+          complete cost-protection cleanup after evidence capture.
         </div>
       </section>
       {pending.map(([id, num, title, description]) => (
@@ -3762,8 +3894,8 @@ curl.exe -I --ssl-revoke-best-effort --connect-timeout 10 --max-time 20 https://
         </section>
       ))}
       <footer className="border-t pt-4 text-sm text-slate-500">
-        Task 3 V3 · Phase 1 complete · Checkpoint 2.11 designated DNS and
-        comparative HTTPS verified · Remaining rubric validation pending
+        Task 3 V3 · Phase 1 complete · Checkpoint 2.12 web filtering and HTTPS
+        encryption validated · Security evaluation and cleanup pending
       </footer>
     </main>
   );
