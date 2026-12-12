@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,6 +9,19 @@ const basePath =
   process.env.NEXT_PUBLIC_BASE_PATH ??
   (process.env.NODE_ENV === "production" ? "/azure-cloud-assessment" : "");
 const evidencePath = `${basePath}/evidence/task-3/phase-1/checkpoint-1-01`;
+// Resolve evidence filenames from the local public directory at build time.
+const dnsEvidenceFiles: Record<string, string> = {};
+try {
+  const files = readdirSync(
+    join(process.cwd(), "public/evidence/task-3/phase-2/checkpoint-2-11"),
+  );
+  for (const file of files.filter((name) => /\.png$/i.test(name))) {
+    const id = file.match(/^2\.11[A-G]-\d+/)?.[0];
+    if (id) dnsEvidenceFiles[id] = file;
+  }
+} catch {
+  /* Evidence directory is supplied in the website project. */
+}
 const sections = [
   ["introduction", "Introduction & LO2"],
   ["case-scenario", "Case Scenario Analysis"],
@@ -78,18 +93,6 @@ const supporting = [
 ];
 const pending = [
   [
-    "firewall",
-    "06",
-    "Firewall & routing",
-    "Associate the route table with PrivateSN only, verify DNS resolvers, and configure firewall rules and diagnostic logging.",
-  ],
-  [
-    "testing",
-    "07",
-    "Functional testing",
-    "Demonstrate permitted and denied web and DNS traffic, controlled RDP access, effective routes and matching firewall logs.",
-  ],
-  [
     "evaluation",
     "08",
     "Security evaluation",
@@ -121,7 +124,7 @@ export default function Task3V3Page() {
             ["Region", "Australia East"],
             ["Network", "10.0.0.0/24"],
             ["Weighting", "35%"],
-            ["Status", "VMs deployed · RDP verified"],
+            ["Status", "Checkpoint 2.11 · Designated DNS validated"],
           ].map(([k, v]) => (
             <div key={k}>
               <p className="text-xs uppercase opacity-75">{k}</p>
@@ -3117,6 +3120,634 @@ whoami`}</code>
           Next: Azure Firewall deployment, routing and policy configuration.
         </p>
       </section>
+      <section
+        id="firewall"
+        className="scroll-mt-8 space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-7"
+      >
+        <p className="text-xs font-bold uppercase tracking-widest text-sky-700">
+          06 · Implementation
+        </p>
+        <h2 className="text-2xl font-bold">Firewall &amp; routing</h2>
+        <h3 className="text-lg font-bold">
+          6.1 — Checkpoint 2.06: Azure Firewall deployment
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Establish a central enforcement point for
+          outbound traffic from the secured subnet.
+        </p>
+        <p>
+          <strong>Action:</strong> Deploy Azure Firewall and its associated
+          policy in the dedicated firewall subnet. The deployed firewall is
+          270907283-fw and the policy is 270907283-fw-policy.
+        </p>
+        <p>
+          <strong>Result:</strong> Subsequent application and network logs
+          demonstrate that the firewall is operational. Deployment-specific
+          screenshots from checkpoint-2-06 remain to be indexed using their
+          exact local filenames.
+        </p>
+        <h3 className="border-t pt-5 text-lg font-bold">
+          6.2 — Checkpoint 2.07: Routing and next-hop validation
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Direct internet-bound traffic from PrivateSN
+          through the firewall while retaining the Jump Host as the comparison
+          machine.
+        </p>
+        <p>
+          <strong>Action:</strong> Configure the default route to the firewall
+          as a virtual appliance, associate it with PrivateSN and inspect
+          routing using Network Watcher.
+        </p>
+        <p>
+          <strong>Result:</strong> Firewall records for source 10.0.0.68
+          independently confirm that the tested outbound traffic reached the
+          firewall.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            [
+              "v3-route-table-subnet-association.png",
+              "Route table subnet association",
+            ],
+            [
+              "v3-network-watcher-next-hop.png",
+              "Network Watcher next-hop test",
+            ],
+          ].map(([file, title], i) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-07/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>
+                  Figure 6.{i + 1} — {title}
+                </strong>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Security interpretation:</strong> Routing determines the path;
+          firewall policy determines whether the traffic is permitted. DNS
+          configuration and resolver-specific network rules still require final
+          evidence reconciliation.
+        </p>
+      </section>
+      <section
+        id="testing"
+        className="scroll-mt-8 space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-7"
+      >
+        <p className="text-xs font-bold uppercase tracking-widest text-sky-700">
+          07 · Functional validation
+        </p>
+        <h2 className="text-2xl font-bold">
+          Checkpoint 2.08 — Firewall policy and log correlation
+        </h2>
+        <p>
+          <strong>Purpose:</strong> Demonstrate default-deny behavior and
+          selective application-layer HTTPS access from TestVM (10.0.0.68).
+        </p>
+        <p>
+          <strong>Action:</strong> Test outbound HTTPS before creating a rule,
+          then create Allow-Web-Traffic with priority 100, source 10.0.0.68,
+          HTTPS:443 and destination www.google.com. Google was used as a
+          temporary diagnostic allowlist target, not the final business
+          requirement.
+        </p>
+        <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm">
+          <code>{`curl.exe -I --connect-timeout 10 --max-time 20 https://www.google.com
+curl.exe -I --ssl-revoke-best-effort --connect-timeout 10 --max-time 20 https://www.google.com
+curl.exe -I --ssl-revoke-best-effort --connect-timeout 10 --max-time 20 https://www.bing.com`}</code>
+        </pre>
+        <p>
+          <strong>Result:</strong> Google returned HTTP/1.1 200 OK using
+          best-effort certificate revocation checking. Bing failed its TLS
+          handshake. The original Google request encountered
+          CRYPT_E_REVOCATION_OFFLINE. Best-effort revocation is a diagnostic
+          workaround, not a recommended permanent security configuration.
+        </p>
+        <h3 className="text-lg font-bold">
+          7.1 — Application and network log verification
+        </h3>
+        <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm">
+          <code>{`AZFWApplicationRule
+| where TimeGenerated > ago(30m)
+| where SourceIp == "10.0.0.68"
+| where Fqdn in~ ("www.google.com", "www.bing.com")
+| project TimeGenerated, SourceIp, Fqdn, Protocol, DestinationPort, Action, ActionReason
+| order by TimeGenerated desc`}</code>
+        </pre>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {["UTC (12 Dec 2026)", "Destination", "Action"].map((h) => (
+                  <th key={h} className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["03:05:07", "Google HTTPS", "Deny"],
+                ["03:23:50", "Google HTTPS", "Allow"],
+                ["03:23:56", "Bing HTTPS", "Deny"],
+                ["03:25:01", "Google HTTPS", "Allow"],
+                ["03:25:11", "Bing HTTPS", "Deny"],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  {row.map((v, i) => (
+                    <td key={i} className="border p-2">
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Network logs also recorded denied UDP/123 traffic to 52.148.114.188,
+          consistent with blocked time synchronization traffic. This is not
+          evidence of DNS filtering.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ["v3-google-default-deny.png", "Google denied before allow rule"],
+            ["v3-network-default-deny.png", "Network rule default deny"],
+            [
+              "v3-google-application-rule.png",
+              "Temporary Google HTTPS application rule",
+            ],
+            [
+              "v3-application-rule-collection.png",
+              "Saved application rule collection",
+            ],
+            [
+              "v3-allow-deny-log-correlation.png",
+              "Google allow and Bing deny log correlation",
+            ],
+          ].map(([file, title], i) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-08/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>
+                  Figure 7.{i + 1} — {title}
+                </strong>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Interpretation:</strong> Matching client results and firewall
+          decisions demonstrate selective FQDN filtering. A successful TCP
+          connection alone would not establish HTTPS authorization.
+        </p>
+        <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
+          Checkpoint 2.08 established the diagnostic baseline. The temporary
+          Google allowlist was subsequently replaced by the Bing-only policy
+          documented below.
+        </p>
+        <h3 className="border-t pt-5 text-lg font-bold">
+          7.2 — Checkpoint 2.09: Bing-only firewall policy validation
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Implement the CTO’s website restriction
+          across PrivateSN rather than only the individual TestVM.
+        </p>
+        <p>
+          <strong>Action:</strong> Replace the temporary Google rule with
+          Allow-Bing-Only in Allow-Web-Traffic (priority 100, action Allow).
+          Change the source from 10.0.0.68 to 10.0.0.64/26 and configure
+          www.bing.com as the destination FQDN using HTTPS:443.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {["Parameter", "Implemented configuration"].map((h) => (
+                  <th key={h} className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Policy", "270907283-fw-policy"],
+                ["Collection / priority", "Allow-Web-Traffic / 100"],
+                ["Rule", "Allow-Bing-Only"],
+                ["Source", "10.0.0.64/26 (PrivateSN)"],
+                ["Destination", "www.bing.com"],
+                ["Protocol", "HTTPS:443"],
+                ["Action", "Allow; unmatched traffic subject to default deny"],
+              ].map(([key, value]) => (
+                <tr key={key}>
+                  <td className="border p-2">{key}</td>
+                  <td className="border p-2">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm">
+          <code>{`hostname
+Get-Date
+curl.exe -I --ssl-revoke-best-effort --connect-timeout 10 --max-time 20 https://www.bing.com
+curl.exe -I --ssl-revoke-best-effort --connect-timeout 10 --max-time 20 https://www.google.com`}</code>
+        </pre>
+        <p>
+          <strong>Result:</strong> From TestVM (10.0.0.68), Bing returned
+          HTTP/1.1 200 OK and Google failed the SSL/TLS handshake. The firewall
+          application logs independently confirmed the corresponding decisions.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {[
+                  "UTC (12 Dec 2026)",
+                  "Destination",
+                  "Client result",
+                  "Firewall action",
+                ].map((h) => (
+                  <th key={h} className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["04:36:46.706", "www.bing.com", "HTTP 200 OK", "Allow"],
+                [
+                  "04:36:59.150",
+                  "www.google.com",
+                  "TLS handshake failed",
+                  "Deny — no rule matched",
+                ],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  {row.map((v, i) => (
+                    <td key={i} className="border p-2">
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            [
+              "2.09A-01-bing-application-rule.png",
+              "Bing-only application rule",
+            ],
+            [
+              "2.09A-01-bing-application-rule-2.png",
+              "Rule configuration and scope",
+            ],
+            [
+              "2.09B-01-bing-allow-google-deny-test.png",
+              "TestVM HTTPS allow and deny results",
+            ],
+            [
+              "2.09C-01-bing-allow-google-deny-firewall-logs.png",
+              "Firewall log correlation",
+            ],
+          ].map(([file, title], i) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-09/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>
+                  Figure 7.{i + 6} — {title}
+                </strong>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Interpretation:</strong> The subnet CIDR extends the rule
+          scope to PrivateSN. The observed TestVM results demonstrate selective
+          HTTPS access, and the firewall’s default-deny log explains the Google
+          failure. The test validates one permitted and one denied destination;
+          it does not independently establish behaviour for every host or
+          website. Best-effort certificate revocation checking remains a
+          diagnostic workaround, not a permanent security recommendation.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>
+            Checkpoint 2.09 validated for the tested HTTPS destinations.
+          </strong>{" "}
+          Bing allowed; Google denied; subnet-scoped policy and firewall log
+          correlation recorded.
+        </p>
+        <h3 className="text-lg font-bold">
+          7.4 — Checkpoint 2.10: Comparative network validation
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Verify that PrivateSN is subject to
+          selective outbound HTTPS filtering while PublicSN retains independent
+          internet access.
+        </p>
+        <p>
+          <strong>Action:</strong> Identify both Windows VMs using hostname,
+          Get-Date and ipconfig. Run equivalent curl HTTPS HEAD requests to
+          Bing, Google and Yahoo, correlate the private VM results with
+          AZFWApplicationRule logs, and inspect both NIC effective route tables.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {[
+                  "Destination / control",
+                  "Jump Host (10.0.0.4)",
+                  "TestVM (10.0.0.68)",
+                ].map((h) => (
+                  <th key={h} className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["www.bing.com", "HTTP 200", "HTTP 200 — Allow"],
+                ["www.google.com", "HTTP 200", "TLS failure / HTTP 000 — Deny"],
+                [
+                  "www.yahoo.com",
+                  "HTTP 429 — remote response",
+                  "TLS failure / HTTP 000 — Deny",
+                ],
+                [
+                  "Default route",
+                  "Internet — Active",
+                  "Virtual appliance — Active",
+                ],
+                ["Route table", "None", "270907283-rt"],
+                [
+                  "Firewall next hop",
+                  "Not used for default route",
+                  "10.0.0.132",
+                ],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  {row.map((v, i) => (
+                    <td key={i} className="border p-2">
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ["2.10A-01-jumphost-identity.png", "Jump Host identity"],
+            [
+              "2.10B-01-jumphost-https-access-test.png",
+              "Jump Host HTTPS access",
+            ],
+            [
+              "2.10C-01-testvm-https-restriction-test.png",
+              "TestVM HTTPS restriction evidence",
+            ],
+            [
+              "2.10C-01-testvm-https-restriction-test-testVM.png",
+              "TestVM supporting identity and restriction evidence",
+            ],
+            [
+              "2.10D-01-comparative-firewall-logs.png",
+              "Comparative firewall logs",
+            ],
+            [
+              "2.10E-01-jumphost-effective-routes.png",
+              "Jump Host effective routes",
+            ],
+            ["2.10E-02-testvm-effective-routes.png", "TestVM effective routes"],
+          ].map(([file, title], i) => (
+            <figure
+              key={file}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-10/${file}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>
+                  Figure 7.{i + 10} — {title}
+                </strong>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Result and interpretation:</strong> The Jump Host retains the
+          active system internet route. TestVM uses the active Route-to-Firewall
+          UDR for 0.0.0.0/0, overriding the system internet route. Both NICs
+          retain the local VNet route. Firewall application logs identify source
+          10.0.0.68 and HTTPS port 443: Bing is allowed, while Google and Yahoo
+          are denied because no rule matched. No Jump Host entries are shown in
+          the filtered application logs, consistent with its independent default
+          route.
+        </p>
+        <p>
+          Yahoo returned HTTP 429 on the Jump Host, demonstrating a responding
+          web service rather than successful page loading. HTTP 000 on TestVM is
+          a curl indicator of no HTTP response, not a server status code. The
+          tests used best-effort certificate revocation checking for diagnosis.
+          These results validate the tested destinations, not every possible
+          website or host, and do not yet demonstrate browser behaviour or plain
+          HTTP filtering.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>Checkpoint 2.10 complete:</strong> Comparative HTTPS testing,
+          private firewall log correlation and effective route verification
+          recorded.
+        </p>
+        <h3 className="text-lg font-bold">
+          7.5 — Checkpoint 2.11: Designated DNS configuration and validation
+        </h3>
+        <p>
+          <strong>Purpose:</strong> Verify that TestVM can resolve domain names
+          through the designated external DNS resolvers while website access
+          remains governed separately by the firewall application policy.
+        </p>
+        <p>
+          <strong>Action:</strong> Record the initial DNS configuration, test
+          resolver connectivity, deploy the Allow-Designated-DNS network rule,
+          configure custom DNS on the TestVM NIC, verify the guest configuration
+          and correlate subsequent DNS tests with firewall logs.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="bg-slate-100">
+              <tr>
+                {[
+                  "Source",
+                  "Destination",
+                  "Port",
+                  "Protocol",
+                  "Observed action",
+                ].map((h) => (
+                  <th key={h} scope="col" className="border p-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {["209.244.0.3", "209.244.0.4"].flatMap((ip) =>
+                ["UDP", "TCP"].map((protocol) => (
+                  <tr key={`${ip}-${protocol}`} className="break-inside-avoid">
+                    {["10.0.0.68", ip, "53", protocol, "Allow"].map(
+                      (value, i) => (
+                        <td key={i} className="border p-2">
+                          {value}
+                        </td>
+                      ),
+                    )}
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm text-slate-600">
+          All four combinations were observed under Allow-Designated-DNS in
+          AZFWNetworkRule.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ["2.11A-01-testvm-dns-baseline", "TestVM DNS baseline"],
+            [
+              "2.11B-01-testvm-dns-before-network-",
+              "TestVM DNS before network rule",
+            ],
+            [
+              "2.11B-02-jumphost-dns-resolver-test",
+              "Jump Host resolver comparison",
+            ],
+            [
+              "2.11B-03-secondary-dns-tcp-success",
+              "Secondary resolver TCP baseline",
+            ],
+            [
+              "2.11B-04-primary-dns-tcp-success",
+              "Primary resolver TCP baseline",
+            ],
+            [
+              "2.11C-01-dns-network-rule-configura",
+              "DNS network rule configuration",
+            ],
+            [
+              "2.11C-02-dns-network-rule-deployed",
+              "DNS network rule deployment",
+            ],
+            ["2.11D-01-jumphost-dns-retest", "Jump Host DNS retest"],
+            ["2.11D-02-testvm-primary-dns", "TestVM primary resolver test"],
+            ["2.11D-03-testvm-secondary-dns", "TestVM secondary resolver test"],
+            ["2.11D-04-testvm-primary-dns-tcp", "TestVM primary TCP DNS test"],
+            [
+              "2.11D-05-testvm-secondary-dns-tcp",
+              "TestVM secondary TCP DNS test",
+            ],
+            ["2.11D-06-firewall-dns-network-logs", "Initial firewall DNS logs"],
+            [
+              "2.11D-07-testvm-custom-dns-configu",
+              "TestVM custom NIC DNS configuration",
+            ],
+            [
+              "2.11E-01-testvm-custom-dns-verified",
+              "Custom DNS verified in Windows",
+            ],
+            ["2.11E-02-testvm-bing-dns-resolution", "Bing DNS resolution"],
+            [
+              "2.11E-03-testvm-google-yahoo-dns-r",
+              "Google and Yahoo DNS comparison",
+            ],
+            [
+              "2.11F-01-testvm-yahoo-secondary-pri",
+              "Yahoo secondary resolver and primary TCP retest",
+            ],
+            [
+              "2.11F-02-testvm-yahoo-secondary-tcp",
+              "Yahoo secondary TCP retest",
+            ],
+            [
+              "2.11G-01-final-dns-firewall-log-correlation",
+              "Final DNS firewall log correlation",
+            ],
+          ].map(([prefix, title], i) => (
+            <figure
+              key={prefix}
+              className="break-inside-avoid rounded-xl border border-slate-200 p-3"
+            >
+              <img
+                src={`${basePath}/evidence/task-3/phase-2/checkpoint-2-11/${dnsEvidenceFiles[prefix.match(/^2\.11[A-G]-\d+/)?.[0] ?? ""] ?? `${prefix}.png`}`}
+                alt={title}
+                className="h-auto w-full rounded"
+              />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                <strong>
+                  Figure 7.{i + 17} — {title}
+                </strong>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>
+          <strong>Result and interpretation:</strong> TestVM initially reported
+          Azure-provided DNS (168.63.129.16). Following custom NIC
+          configuration, Windows reported 209.244.0.3 and 209.244.0.4. Bing and
+          Google resolved successfully; Yahoo initially timed out but
+          subsequently resolved using the secondary resolver and explicit TCP
+          queries to both resolvers. The final firewall query returned 48
+          records in the selected 30-minute window, including allowed TCP and
+          UDP port 53 traffic to both designated addresses.
+        </p>
+        <p>
+          <strong>Limitation:</strong> Intermittent DNS timeouts remain
+          unexplained. DNS resolution does not establish website access, and the
+          filtered Allow logs do not prove that all unauthorised resolvers are
+          blocked. HTTP and browser validation remain separate tests.
+        </p>
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          <strong>Checkpoint 2.11 complete:</strong> Designated DNS
+          configuration and permitted connectivity validated.
+        </p>
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
+          <strong>Remaining rubric validation:</strong> HTTP requirements,
+          browser behaviour and encryption evidence. Complete security
+          evaluation and cost-protection cleanup after evidence capture.
+        </div>
+      </section>
       {pending.map(([id, num, title, description]) => (
         <section
           key={id}
@@ -3131,8 +3762,8 @@ whoami`}</code>
         </section>
       ))}
       <footer className="border-t pt-4 text-sm text-slate-500">
-        Task 3 V3 · Phase 1 complete · Checkpoint 2.05 deployment and RDP
-        verified · Firewall deployment pending
+        Task 3 V3 · Phase 1 complete · Checkpoint 2.11 designated DNS and
+        comparative HTTPS verified · Remaining rubric validation pending
       </footer>
     </main>
   );
